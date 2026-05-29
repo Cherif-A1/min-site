@@ -19,15 +19,13 @@ if ($c) {
     $p = $byId[(int)$id] ?? null;
     if (!$p) continue;
     $line = ((int)$p['price_cents']) * (int)$qty;
-    $lines[] = ['name'=>$p['name'], 'qty'=>(int)$qty, 'line'=>$line];
+    $lines[] = ['name'=>$p['name'], 'qty'=>(int)$qty, 'unit'=>(int)$p['price_cents'], 'line'=>$line];
     $total += $line;
   }
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  if (isset($_POST['clear'])) {
-    unset($_SESSION['cart']);
-  }
+  if (isset($_POST['clear'])) unset($_SESSION['cart']);
   header("Location: /cart.php");
   exit;
 }
@@ -38,24 +36,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Panier</title>
+  <link rel="stylesheet" href="/assets/style.css">
 </head>
-<body style="font-family:system-ui;margin:40px;max-width:900px">
-  <h1>Panier</h1>
-  <p><a href="/">Retour</a></p>
+<body>
+  <div class="container">
+    <div class="nav">
+      <div class="brand">
+        <span>Mini Shop</span>
+        <span class="badge">Panier</span>
+      </div>
+      <div class="kpis">
+        <a class="btn" href="/">Catalogue</a>
+        <a class="btn btn-primary" href="/checkout.php">Checkout</a>
+      </div>
+    </div>
 
-  <?php if (!$lines): ?>
-    <p>Panier vide.</p>
-  <?php else: ?>
-    <ul>
-      <?php foreach ($lines as $l): ?>
-        <li><?= e($l['name']) ?> × <?= (int)$l['qty'] ?> — <?= number_format($l['line']/100, 2) ?> €</li>
-      <?php endforeach; ?>
-    </ul>
-    <p><strong>Total:</strong> <?= number_format($total/100, 2) ?> €</p>
-    <p><a href="/checkout.php">Checkout</a></p>
-    <form method="post">
-      <button name="clear" value="1">Vider</button>
-    </form>
-  <?php endif; ?>
+    <div class="hero">
+      <h1>Ton panier</h1>
+      <p>Résumé des articles + total.</p>
+    </div>
+
+    <div class="card">
+      <?php if (!$lines): ?>
+        <p>Panier vide.</p>
+      <?php else: ?>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Produit</th>
+              <th>Qté</th>
+              <th>Prix</th>
+              <th>Sous-total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach ($lines as $l): ?>
+              <tr>
+                <td><?= e($l['name']) ?></td>
+                <td><?= (int)$l['qty'] ?></td>
+                <td><?= number_format($l['unit']/100, 2) ?> €</td>
+                <td><?= number_format($l['line']/100, 2) ?> €</td>
+              </tr>
+            <?php endforeach; ?>
+            <tr>
+              <td colspan="3" style="text-align:right"><strong>Total</strong></td>
+              <td><strong><?= number_format($total/100, 2) ?> €</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap">
+          <a class="btn btn-primary" href="/checkout.php">Checkout</a>
+          <form method="post">
+            <button class="btn btn-danger" name="clear" value="1">Vider le panier</button>
+          </form>
+        </div>
+      <?php endif; ?>
+    </div>
+  </div>
 </body>
 </html>

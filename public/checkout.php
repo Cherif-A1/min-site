@@ -9,7 +9,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $email = trim((string)($_POST['email'] ?? ''));
   if ($name === '' || $email === '') die("Champs invalides");
 
-  // Total simple
   $ids = array_map('intval', array_keys($c));
   $in = implode(',', array_fill(0, count($ids), '?'));
   $stmt = db()->prepare("SELECT id, price_cents FROM products WHERE id IN ($in)");
@@ -26,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $stmt->execute([$name, $email, $total]);
 
   unset($_SESSION['cart']);
-  echo "Commande OK (paiement simulé). <a href='/'>Retour</a>";
+  header("Location: /?paid=1");
   exit;
 }
 ?>
@@ -36,21 +35,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Checkout</title>
+  <link rel="stylesheet" href="/assets/style.css">
 </head>
-<body style="font-family:system-ui;margin:40px;max-width:900px">
-  <h1>Checkout (simulé)</h1>
-  <form method="post">
-    <div>
-      <label>Nom</label><br>
-      <input name="name" required>
+<body>
+  <div class="container">
+    <div class="nav">
+      <div class="brand">
+        <span>Mini Shop</span>
+        <span class="badge">Checkout</span>
+      </div>
+      <div class="kpis">
+        <a class="btn" href="/cart.php">Retour panier</a>
+      </div>
     </div>
-    <div style="margin-top:10px">
-      <label>Email</label><br>
-      <input name="email" type="email" required>
+
+    <div class="hero">
+      <h1>Paiement (simulé)</h1>
+      <p>Entre tes infos et on enregistre la commande en base.</p>
     </div>
-    <div style="margin-top:10px">
-      <button>Payer (simulé)</button>
+
+    <div class="card">
+      <form method="post">
+        <div class="form-row">
+          <div>
+            <label>Nom</label><br>
+            <input class="input" name="name" required>
+          </div>
+          <div>
+            <label>Email</label><br>
+            <input class="input" name="email" type="email" required>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <button class="btn btn-primary" type="submit">Payer</button>
+        </div>
+      </form>
     </div>
-  </form>
+  </div>
 </body>
 </html>
